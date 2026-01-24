@@ -1,0 +1,60 @@
+{
+  "nouns": [
+	"cat", "dog", "table", "chair", "book", "house", "car", "tree",
+	"fish", "bird", "person", "child", "man", "woman", "city", "country",
+	"computer", "phone", "door", "window", "food", "water", "coffee",
+	"student", "teacher", "doctor", "engineer", "programmer", "artist",
+	"music", "movie", "game", "paper", "pen", "desk", "room", "bed",
+	"kitchen", "garden", "park", "street", "building", "store", "school",
+	"university", "library", "restaurant", "hospital", "office", "airport",
+	"train", "bus", "bicycle", "plane", "boat", "ship", "mountain", "river",
+	"ocean", "lake", "forest", "flower", "animal", "insect", "ball", "toy"
+  ],
+  "verbs": [
+	"run", "walk", "eat", "drink", "sleep", "read", "write", "play",
+	"work", "study", "teach", "learn", "speak", "listen", "watch", "see",
+	"hear", "feel", "think", "know", "understand", "believe", "love", "hate",
+	"like", "want", "need", "have", "get", "give", "take", "make", "do",
+	"go", "come", "bring", "buy", "sell", "open", "close", "start", "stop",
+	"help", "ask", "answer", "tell", "show", "find", "lose", "win", "try",
+	"use", "create", "build", "destroy", "fix", "break", "cook", "clean",
+	"wash", "drive", "ride", "fly", "swim", "jump", "climb", "dance", "sing"
+  ],
+  "adjectives": [
+	"big", "small", "large", "little", "tall", "short", "long", "wide",
+	"high", "low", "deep", "shallow", "thick", "thin", "heavy", "light",
+	"fast", "slow", "quick", "strong", "weak", "hard", "soft", "hot", "cold",
+	"warm", "cool", "wet", "dry", "clean", "dirty", "new", "old", "young",
+	"good", "bad", "great", "terrible", "beautiful", "ugly", "pretty", "nice",
+	"happy", "sad", "angry", "scared", "excited", "bored", "tired", "hungry",
+	"red", "blue", "green", "yellow", "black", "white", "brown", "gray",
+	"bright", "dark", "loud", "quiet", "easy", "difficult", "simple", "complex"
+  ],
+  "adverbs": [
+	"quickly", "slowly", "fast", "carefully", "loudly", "quietly", "softly",
+	"happily", "sadly", "angrily", "really", "very", "quite", "too", "so",
+	"always", "never", "sometimes", "often", "rarely", "seldom", "usually",
+	"here", "there", "everywhere", "nowhere", "today", "yesterday", "tomorrow",
+	"now", "then", "soon", "later", "early", "late", "already", "yet", "still",
+	"well", "badly", "hard", "easily", "suddenly", "finally", "clearly"
+  ],
+  "determiners": [
+	"the", "a", "an", "this", "that", "these", "those", "my", "your",
+	"his", "her", "its", "our", "their", "some", "any", "no", "every",
+	"each", "all", "both", "many", "much", "few", "little", "several",
+	"another", "other"
+  ],
+  "prepositions": [
+	"in", "on", "at", "to", "from", "with", "without", "by", "for",
+	"about", "above", "below", "under", "over", "between", "among",
+	"through", "during", "before", "after", "since", "until", "of",
+	"off", "up", "down", "into", "onto", "out", "inside", "outside",
+	"near", "next", "beside", "behind", "against", "along", "across"
+  ],
+  "pronouns": [
+	"i", "you", "he", "she", "it", "we", "they", "me", "him", "her",
+	"us", "them", "myself", "yourself", "himself", "herself", "itself",
+	"ourselves", "yourselves", "themselves", "who", "whom", "whose",
+	"which", "what", "this", "that", "these", "those"
+  ]
+}
