@@ -45,3 +45,8 @@ Some text adventures recreated:
 - Maniac Mansion like text adventure
 - Interactive Novel
 - Once Upon a Dice In The West
+
+
+## NLP
+
+Simple natural language parser.
