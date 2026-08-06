@@ -1,7 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://gnmlxxrlgclu"]
+[gd_scene format=3 uid="uid://gnmlxxrlgclu"]
 
 [ext_resource type="Script" uid="uid://6twcxbvlqd83" path="res://assets/general-ai-topics/markov-model/scripts/markov-model.gd" id="1_kmlv7"]
 
-[node name="MarkovModelTest" type="Node2D"]
+[node name="MarkovModelTest" type="Node2D" unique_id=1920782464]
 script = ExtResource("1_kmlv7")
+trainer_file_path = "res://assets/general-ai-topics/markov-model/data/alice_in_wonderland.txt"
 model_path = "res://assets/general-ai-topics/markov-model/data"
+order = 2

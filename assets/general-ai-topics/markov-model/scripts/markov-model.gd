@@ -20,7 +20,7 @@ class_name MarkovModel
 @export_dir() var model_path : String
 
 # The order of the Markov chain (how many previous states to consider)
-@export var order: int = 2
+@export var order: int = 3
 
 # Dictionary storing the transition chains
 var chains: Dictionary = {}
@@ -38,7 +38,7 @@ func _ready():
 		var success = load_from_file(trainer_file_path)
 		if success:
 			print("Markov model built successfully!")
-			print("Generated text: ", generate_text(100))
+			print("Generated text: ", generate_text(100, "Do Alice drink tea?"))
 			
 			## Get statistics
 			print(get_stats())
@@ -58,7 +58,7 @@ func _ready():
 			
 			if success:
 				print("Markov model built successfully!")
-				print("Generated text: ", generate_text(100))
+				print("Generated text: ", generate_text(100, "Do Alice drink tea?"))
 				
 				## Get statistics
 				print(get_stats())
@@ -91,7 +91,9 @@ func build_model(text: String) -> void:
 	var words = text.split(" ", false)
 	
 	# Remove extra whitespace and clean tokens
+	var regex = RegEx.create_from_string(r"[.,;!?]")
 	for i in range(words.size()):
+		words[i] = regex.sub(words[i], " ", true)
 		words[i] = words[i].strip_edges()
 	
 	if words.size() < order + 1:
@@ -121,9 +123,13 @@ func build_model(text: String) -> void:
 
 # Generate text using the Markov model
 func generate_text(max_words: int = 50, seed_text: String = "") -> String:
+
 	if chains.is_empty():
 		push_warning("Model not trained yet")
 		return ""
+
+	print("Max Words : " + str(max_words))
+	print("Seed Text : " + seed_text)
 	
 	var result = []
 	var current_state: String
