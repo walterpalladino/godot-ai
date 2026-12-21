@@ -10,11 +10,16 @@ extends SceneTree
 
 ## Deliberately tiny and repetitive so every number below can be counted by hand.
 ##
-##   tokens (order 2, case folded, 17 total):
+##   sentences (order 2, case folded), each learned on its own:
 ##     the cat sat on the mat | the cat sat on the rug | the cat ate the fish
 ##
+##   9 states: the cat, cat sat, sat on, on the, the mat, the rug, cat ate,
+##             ate the, the fish   (no "mat the": nothing crosses a sentence end)
+##   9 columns: the 8 words + <END>
 ##   row "the cat" -> sat x2, ate x1     row "on the" -> mat x1, rug x1
+##   "the mat", "the rug", "the fish" -> <END>
 ##   every other row has exactly one continuation
+##   14 observations (5 + 5 + 4), 11 non-zero cells
 const CORPUS: String = "The cat sat on the mat. The cat sat on the rug. The cat ate the fish."
 
 var _passed: int = 0
@@ -31,6 +36,7 @@ func _init() -> void:
 	_test_shape(model)
 	_test_rows(model)
 	_test_sampling(model)
+	_test_sentence_ends(model)
 	_test_backoff(model)
 	_test_dense_matrix(model)
 	_test_round_trip(model)
@@ -51,18 +57,19 @@ func _init() -> void:
 func _test_shape(model: MarkovModelPredic) -> void:
 	print("\n--- shape ---")
 	var stats: Dictionary = model.get_stats()
-	_check("10 distinct states", stats["total_states"] == 10, str(stats["total_states"]))
-	_check("8 vocabulary tokens", stats["vocabulary"] == 8, str(stats["vocabulary"]))
-	_check("15 observations", stats["observations"] == 15, str(stats["observations"]))
+	_check("9 distinct states", stats["total_states"] == 9, str(stats["total_states"]))
+	_check("9 vocabulary tokens (8 words + <END>)", stats["vocabulary"] == 9, str(stats["vocabulary"]))
+	_check("14 observations", stats["observations"] == 14, str(stats["observations"]))
+	_check("3 sentences", stats["sentences"] == 3, str(stats["sentences"]))
 	_check("1 start state", stats["start_states"] == 1, str(stats["start_states"]))
 	_check(
 		"start state is \"the cat\"",
 		model.describe_state(model.start_states[0]) == "the cat",
 		model.describe_state(model.start_states[0]),
 	)
-	# 12 non-zero cells over a 10 x 8 grid.
-	_close("density is 0.15", stats["matrix_density"], 0.15, 0.001)
-	_close("avg branching is 1.2", stats["avg_transitions"], 1.2, 0.001)
+	# 11 non-zero cells over a 9 x 9 grid.
+	_close("density is 11/81", stats["matrix_density"], 11.0 / 81.0, 0.001)
+	_close("avg branching is 11/9", stats["avg_transitions"], 11.0 / 9.0, 0.001)
 
 
 func _test_rows(model: MarkovModelPredic) -> void:
@@ -121,6 +128,47 @@ func _test_sampling(model: MarkovModelPredic) -> void:
 	_check("same seed, same output", a.generate_text(40) == b.generate_text(40))
 
 
+func _test_sentence_ends(model: MarkovModelPredic) -> void:
+	print("\n--- sentence ends ---")
+	var end: String = MarkovModelPredic.END_TOKEN
+	_close("P(<END> | the mat) = 1", model.transition_probability(model.state_key_from_text("the mat"), end), 1.0, 0.0001)
+	_close("P(<END> | the fish) = 1", model.transition_probability(model.state_key_from_text("the fish"), end), 1.0, 0.0001)
+	_close("P(<END> | the cat) = 0", model.transition_probability(model.state_key_from_text("the cat"), end), 0.0, 0.0001)
+	_check("no state crosses a sentence end", not model.has_state(model.state_key_from_text("mat the")))
+
+	# Every sentence the model can produce from "the cat" is one of the three.
+	var allowed: PackedStringArray = ["the cat sat on the mat", "the cat sat on the rug", "the cat ate the fish"]
+	var all_whole: bool = true
+	for i: int in 50:
+		var sentence: String = model.generate_sentence("the cat")
+		if not allowed.has(sentence):
+			all_whole = false
+			print("    unexpected sentence: ", sentence)
+	_check("generate_sentence stops at the end of a sentence", all_whole)
+
+	var text: String = model.generate_text(40)
+	_check("generate_text ends sentences with \".\"", text.ends_with(".") or text.split(" ").size() >= 40, text)
+	_check("generate_text never runs one sentence into the next", not text.contains("mat the") and not text.contains("rug the"), text)
+	var limited: String = model.generate_text(4)
+	_check("word limit is respected", limited.split(" ").size() <= 4, limited)
+
+	# A sentence shorter than `order` has no state and is skipped.
+	var short: MarkovModelPredic = MarkovModelPredic.new()
+	short.order = 2
+	short.build_model("Yes. The cat sat.")
+	_check("one-word sentence skipped", short.get_stats()["sentences"] == 1, str(short.get_stats()["sentences"]))
+	_check("no state starts with the skipped word", not short.vocabulary.has("Yes"))
+
+	# A text without a final full stop still ends its last sentence.
+	var open_end: MarkovModelPredic = MarkovModelPredic.new()
+	open_end.order = 2
+	open_end.build_model("the cat sat")
+	_close("unterminated text still learns <END>", open_end.transition_probability(open_end.state_key_from_text("cat sat"), end), 1.0, 0.0001)
+
+	_check("predictions name the end of a sentence",
+		model.format_predictions(model.predict_from_text("the mat", 1)).contains("(end of sentence)"))
+
+
 func _test_dense_matrix(model: MarkovModelPredic) -> void:
 	print("\n--- dense matrix ---")
 	var matrix: Dictionary = model.build_probability_matrix()
@@ -128,8 +176,8 @@ func _test_dense_matrix(model: MarkovModelPredic) -> void:
 
 	var rows: Array[PackedFloat32Array] = matrix["rows"]
 	var tokens: PackedStringArray = matrix["tokens"]
-	_check("10 rows", rows.size() == 10, str(rows.size()))
-	_check("8 columns", tokens.size() == 8, str(tokens.size()))
+	_check("9 rows", rows.size() == 9, str(rows.size()))
+	_check("9 columns", tokens.size() == 9, str(tokens.size()))
 
 	var all_normalised: bool = true
 	for row: PackedFloat32Array in rows:
@@ -234,6 +282,13 @@ func _test_tokenizer_rules() -> void:
 		["the WAISTCOAT-\n  POCKET, and", "the WAISTCOAT-POCKET and"],
 		# Decimal points are not sentence ends; a number at the end of one is.
 		["EDITION 3.0 begins.  In 1865. Done", "EDITION 3 0 begins | In 1865 | Done"],
+		# Abbreviations and initials do not end a sentence; "I." still does.
+		["Mr. Darcy and Mrs. Bennet came. Then", "Mr Darcy and Mrs Bennet came | Then"],
+		["Squire Trelawney, Dr. Livesey, and St. Clair", "Squire Trelawney Dr Livesey and St Clair"],
+		["by J. M. Barrie and L. Frank Baum.", "by J M Barrie and L Frank Baum |"],
+		["said I. Then he left", "said I | Then he left"],
+		["at No. 27 she said No. Then", "at No 27 she said No | Then"],
+		["Mrs.\nDarling smiled", "Mrs Darling smiled"],
 		# Typographic Unicode is mapped to the ASCII forms first.
 		["\u201CHi,\u201D she said\u2014then \u2018went\u2019 o\u2019er\u2026", "Hi she said then went o'er |"],
 	]

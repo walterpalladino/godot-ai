@@ -92,8 +92,11 @@ folder to train from and where the model is saved.
   without a model, for example to inspect a new book before training on it.
 - The tokenizer keeps letters, digits, and apostrophes and hyphens that sit
   inside a word (`don't`, `daisy-chain`).
-- Sentence endings (`. ! ?`) become internal break markers, so every sentence
-  start is recorded as a start state, not just the first state of the text.
+- Sentence endings (`. ! ?`) become internal break markers. Each sentence is
+  learned on its own: its first state is recorded as a start state, no
+  transition crosses into the next sentence, and its last state learns the
+  special next word `<END>`. That is how the model knows where sentences end.
+  Sentences shorter than `order` words ("Yes." at order 2) are skipped.
 - `fold_case` (optional) merges `The` and `the`. This gives fewer dead-end states,
   at the cost of losing capitalization in the output.
 - State keys are joined with the Unicode unit separator (`\u001F`) rather than
@@ -156,6 +159,9 @@ a seed is split exactly like the training text:
 | An apostrophe at the start of a word is an opening quote, unless the word is in `keep_elisions` (default `em`, `tis`, `twas`) | `'odd'` → `odd`, `'em` stays |
 | Remove a hyphen that is not between two letters or digits | `well- made` → `well made` |
 | `.` `!` `?` between digits are not a sentence end | `3.0` → `3 0`, no sentence break |
+| The `.` of a title in `MarkovTraining.ABBREVIATIONS` (`Mr`, `Mrs`, `Dr`, `St`, …) is not a sentence end | `Mr. Darcy` → `Mr Darcy` |
+| `No.` before a number is not a sentence end (`No.` alone still is) | `No. 27` → `No 27` |
+| A single-capital initial followed by a capital is not a sentence end (`I` excluded, so `said I.` still ends one) | `J. M. Barrie` → `J M Barrie` |
 
 **Prediction**
 
@@ -177,8 +183,14 @@ which context was used (`context`, `context_size`) and whether the match was
 
 **Generation and sampling**
 
-- `generate_text(max_words, seed_text, temp)` continues from the seed's state if
-  it exists, otherwise from a random sentence-start state.
+- `generate_sentence(seed_text, max_words, temp)` produces one sentence: from
+  the seed's state if the model knows it, otherwise from a random sentence
+  start, until the model picks `<END>` (or `max_words` is reached).
+- `generate_text(max_words, seed_text, temp)` chains whole sentences, each
+  ending with `.`, until about `max_words` words. A sentence cut off by the
+  word limit gets no `.`.
+- `<END>` also appears in predictions, shown as `(end of sentence)` by
+  `format_predictions()`.
 - `temperature` controls the randomness of sampling:
   - `0.0`: greedy, always the most frequent next word
   - `1.0`: sample from the observed frequencies
@@ -189,7 +201,7 @@ which context was used (`context`, `context_size`) and whether the match was
 
 - `get_stats()` returns the order, number of states, start states, vocabulary
   size, total observations, average branching factor, matrix density, and
-  average entropy per row in bits.
+  average entropy per row in bits. `sentences` counts the sentences learned.
 - `build_probability_matrix(max_cells)` builds the dense states × vocabulary
   matrix (with a size limit). `matrix_to_csv()` dumps it as CSV, which is useful
   for small corpora.
@@ -282,9 +294,13 @@ files). Folder training uses temporary files in `user://`, not `training/`.
 
 ## Known issues
 
-- **Abbreviations end sentences.** `Mr. Darcy` and `J. M. Barrie` are split
-  into separate sentences at every `.`, which creates false sentence starts.
-  This matters for the newer books (Pride and Prejudice, Sherlock Holmes).
+- **Models saved before sentence ends were added** have no `<END>`:
+  generation then stops only at the word limit and adds no full stops, and
+  `get_stats()` reports `sentences: 0`. Retrain (the `markov_model__predic-test`
+  scene, or `retrain` on in `mmp_main`) to fix this.
+- **Long generated sentences.** At order 2 the model only sees two words, so a
+  sentence ends when those two words often ended one in the books. Generated
+  sentences are often longer and wander more than the originals.
 - **Exported builds.** `.txt` and `.json` files are not included when the
   project is exported unless the export preset's resource filter includes
   `*.txt, *.json`.

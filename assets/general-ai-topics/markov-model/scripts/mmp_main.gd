@@ -98,6 +98,10 @@ func _demo() -> void:
 	print(model.format_predictions(model.predict_top(seed_state, 5)))
 	print("\nGenerated: ", model.generate_text(demo_length, model.describe_state(seed_state)))
 
+	print("\nWhole sentences:")
+	for i: int in 3:
+		print("  * ", model.generate_sentence("", demo_length), ".")
+
 	print(model.debug_report(demo_seed_text))
 	print("Top predictions after \"%s\":" % demo_seed_text)
 	print(model.format_predictions(model.predict_from_text(demo_seed_text, 5)))

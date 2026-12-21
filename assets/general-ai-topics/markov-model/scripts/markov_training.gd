@@ -25,9 +25,21 @@ const SENTENCE_BREAK: String = "\u0002"
 const TRAINING_EXTENSION: String = "txt"
 ## Suffix of the optional per-source rules file: alice.txt -> alice.rules.json.
 const RULES_SUFFIX: String = ".rules.json"
+## Titles whose full stop does not end a sentence: "Mr. Darcy" -> "Mr Darcy".
+## Matched as whole words, ignoring case. "No." is handled separately, and
+## only before a number ("No. 27"), because "No." on its own is an answer.
+const ABBREVIATIONS: PackedStringArray = [
+	"Mr", "Mrs", "Ms", "Messrs", "Dr", "St", "Jr", "Sr",
+	"Capt", "Col", "Lt", "Sgt", "Rev", "Prof", "Mme", "Mlle",
+]
 
 const _WORD_CHAR: String = r"[\p{L}\p{N}]"
 const _PATTERN_SOURCES: Dictionary[String, String] = {
+	# "abbreviation" is built from ABBREVIATIONS in _pattern().
+	"number_sign": r"\b(Nos?)\.(?=\s*\d)",
+	# A single capital followed by "." and another capital: "J. M. Barrie",
+	# "L.F.B.". "I" is left out so "said I. Then" still ends a sentence.
+	"initial": r"\b([A-HJ-Z])\.(?=\s*[A-Z])",
 	"line_hyphen": r"(\p{L})-[ \t]*\n\s*(\p{L})",
 	"dash": r"-{2,}",
 	"quotes": "[`\"]",
@@ -212,6 +224,11 @@ static func normalize_punctuation(
 	text: String,
 	keep_elisions: PackedStringArray = PackedStringArray(),
 ) -> String:
+	# Full stops that do not end a sentence lose the full stop, so the
+	# sentence-break rule in tokenize() never sees them.
+	text = _pattern("abbreviation").sub(text, "$1", true)   # "Mr. Darcy" -> "Mr Darcy"
+	text = _pattern("number_sign").sub(text, "$1", true)    # "No. 27" -> "No 27"
+	text = _pattern("initial").sub(text, "$1 ", true)       # "J. M. Barrie" -> "J M Barrie"
 	# Word hyphenated across a line break: "WAISTCOAT-\nPOCKET" -> "WAISTCOAT-POCKET".
 	text = _pattern("line_hyphen").sub(text, "$1-$2", true)
 	# Dashes ("--", and em/en dashes after normalize_encoding) separate words.
@@ -232,7 +249,12 @@ static func normalize_punctuation(
 
 static func _pattern(key: String) -> RegEx:
 	if not _patterns.has(key):
-		_patterns[key] = _compile(key, _PATTERN_SOURCES[key])
+		var source: String
+		if key == "abbreviation":
+			source = r"(?i)\b(" + "|".join(ABBREVIATIONS) + r")\."
+		else:
+			source = _PATTERN_SOURCES[key]
+		_patterns[key] = _compile(key, source)
 	return _patterns[key]
 
 

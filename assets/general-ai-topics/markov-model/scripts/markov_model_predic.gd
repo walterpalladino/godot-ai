@@ -24,6 +24,10 @@ extends RefCounted
 const STATE_SEPARATOR: String = "\u001F"
 ## Internal marker injected where a sentence ends, so start states can be found.
 const SENTENCE_BREAK: String = MarkovTraining.SENTENCE_BREAK
+## Learned as the "next word" after the last state of every sentence, so the
+## model knows where sentences end and generation can stop there. The
+## tokenizer removes "<" and ">", so no real word can collide with it.
+const END_TOKEN: String = "<END>"
 
 ## How many previous tokens make up one state (one matrix row). Set it before
 ## training; load_model() replaces it with the value stored in the file.
@@ -104,8 +108,9 @@ func format_predictions(ranked: Array[Dictionary]) -> String:
 		return "  (no predictions — state not in model)"
 	var lines: PackedStringArray = PackedStringArray()
 	for entry: Dictionary in ranked:
+		var label: String = "(end of sentence)" if entry["token"] == END_TOKEN else str(entry["token"])
 		lines.append("  %-20s %6.2f%%  (seen %d)" % [
-			entry["token"], float(entry["probability"]) * 100.0, int(entry["count"]),
+			label, float(entry["probability"]) * 100.0, int(entry["count"]),
 		])
 	return "\n".join(lines)
 
@@ -136,42 +141,50 @@ func build_model(text: String) -> void:
 	build_model_from_texts(PackedStringArray([text]))
 
 
-## Train on several independent texts. Each one is a separate stream: no
-## transition is learned across the end of one text and the start of the next.
+## Train on several independent texts. Every sentence is learned on its own:
+## no transition crosses the end of a sentence (or of a text), and the last
+## state of each sentence learns END_TOKEN as its next word.
 func build_model_from_texts(texts: PackedStringArray) -> void:
 	clear()
 	for text: String in texts:
-		_train_stream(_tokenize(text))
+		for sentence: PackedStringArray in _split_sentences(_tokenize(text)):
+			_train_sentence(sentence)
+	if chains.is_empty():
+		push_warning("No sentence had at least %d words: the model is empty." % order)
 	start_states.assign(_start_set.keys())
 	_rebuild_suffix_index()
 
 
-func _train_stream(raw: PackedStringArray) -> void:
-	# Strip the sentence markers, remembering which token index opens a sentence.
-	var tokens: PackedStringArray = PackedStringArray()
-	var sentence_starts: Dictionary[int, bool] = {}
-	var opens_sentence: bool = true
+## Cut a token stream at its SENTENCE_BREAK markers. Text after the last
+## marker counts as a sentence too (a book need not end with a full stop).
+func _split_sentences(raw: PackedStringArray) -> Array[PackedStringArray]:
+	var sentences: Array[PackedStringArray] = []
+	var current: PackedStringArray = PackedStringArray()
 	for token: String in raw:
 		if token == SENTENCE_BREAK:
-			opens_sentence = true
-			continue
-		if opens_sentence:
-			sentence_starts[tokens.size()] = true
-			opens_sentence = false
-		tokens.append(token)
+			if not current.is_empty():
+				sentences.append(current)
+			current = PackedStringArray()
+		else:
+			current.append(token)
+	if not current.is_empty():
+		sentences.append(current)
+	return sentences
 
-	if tokens.size() <= order:
-		push_warning("Text too short for order " + str(order))
+
+## Learn one sentence. Sentences shorter than `order` have no complete state
+## and are skipped ("Yes." at order 2).
+func _train_sentence(tokens: PackedStringArray) -> void:
+	if tokens.size() < order:
 		return
-
 	for token: String in tokens:
 		_register_token(token)
 
-	for i: int in range(tokens.size() - order):
+	_start_set[STATE_SEPARATOR.join(tokens.slice(0, order))] = true
+	for i: int in range(tokens.size() - order + 1):
 		var state_key: String = STATE_SEPARATOR.join(tokens.slice(i, i + order))
-		if sentence_starts.has(i):
-			_start_set[state_key] = true
-		_add_transition(state_key, tokens[i + order], 1)
+		var next_token: String = tokens[i + order] if i + order < tokens.size() else END_TOKEN
+		_add_transition(state_key, next_token, 1)
 
 
 func clear() -> void:
@@ -457,36 +470,67 @@ func sample_next(state_key: String, temp: float = -1.0) -> String:
 # --- Generation --------------------------------------------------------------
 
 
+## One sentence: starts from the seed's state (or a random sentence start when
+## the seed is empty or unknown) and stops where the model predicts the end
+## of the sentence, or after `max_words`. No full stop is added.
+func generate_sentence(seed_text: String = "", max_words: int = 50, temp: float = -1.0) -> String:
+	if chains.is_empty():
+		push_warning("Model not trained yet")
+		return ""
+	var run: Dictionary = _continue_from(_start_state_for(seed_text), max_words, temp)
+	return " ".join(run["tokens"])
+
+
+## Whole sentences, each ending with ".", until about `max_words` words. The
+## first one starts from the seed (see generate_sentence), the rest from
+## random sentence starts. A sentence cut off by the word limit gets no ".".
 func generate_text(max_words: int = 50, seed_text: String = "", temp: float = -1.0) -> String:
 	if chains.is_empty():
 		push_warning("Model not trained yet")
 		return ""
 
-	var current_state: String = ""
-	if not seed_text.is_empty():
-		current_state = state_key_from_text(seed_text)
-		if not chains.has(current_state):
-			current_state = ""
-
-	if current_state.is_empty():
-		current_state = _random_start_state()
-
-	var result: PackedStringArray = current_state.split(STATE_SEPARATOR)
-
-	for i: int in range(max_words - order):
-		if not chains.has(current_state):
+	var sentences: PackedStringArray = PackedStringArray()
+	var remaining: int = max_words
+	var state: String = _start_state_for(seed_text)
+	while remaining > 0:
+		var run: Dictionary = _continue_from(state, remaining, temp)
+		var tokens: PackedStringArray = run["tokens"]
+		remaining -= tokens.size()
+		if not run["ended"]:
+			# Word limit reached, or a dead end in a model saved without END_TOKEN.
+			sentences.append(" ".join(tokens))
 			break
-		var next_token: String = sample_next(current_state, temp)
+		sentences.append(" ".join(tokens) + ".")
+		state = _random_start_state()
+	return " ".join(sentences)
+
+
+## Seed's state when the model knows it, otherwise a random sentence start.
+func _start_state_for(seed_text: String) -> String:
+	if not seed_text.is_empty():
+		var state: String = state_key_from_text(seed_text)
+		if chains.has(state):
+			return state
+	return _random_start_state()
+
+
+## Walk the chain from `state` until END_TOKEN, a dead end, or `max_words`
+## tokens (the state's own words included).
+## Returns { "tokens": PackedStringArray, "ended": bool }, where `ended` means
+## the model chose to end the sentence.
+func _continue_from(state: String, max_words: int, temp: float) -> Dictionary:
+	var tokens: PackedStringArray = state.split(STATE_SEPARATOR)
+	var ended: bool = false
+	while tokens.size() < max_words and chains.has(state):
+		var next_token: String = sample_next(state, temp)
+		if next_token == END_TOKEN:
+			ended = true
+			break
 		if next_token.is_empty():
 			break
-		result.append(next_token)
-
-		var state_words: PackedStringArray = current_state.split(STATE_SEPARATOR)
-		state_words.remove_at(0)
-		state_words.append(next_token)
-		current_state = STATE_SEPARATOR.join(state_words)
-
-	return " ".join(result)
+		tokens.append(next_token)
+		state = STATE_SEPARATOR.join(tokens.slice(tokens.size() - order))
+	return {"tokens": tokens, "ended": ended}
 
 
 func _random_start_state() -> String:
@@ -562,7 +606,17 @@ func get_stats() -> Dictionary:
 		"avg_transitions": _average_branching(),
 		"matrix_density": _matrix_density(),
 		"avg_entropy_bits": _average_entropy(),
+		"sentences": _sentence_count(),
 	}
+
+
+## Sentences learned: every one ends in exactly one END_TOKEN transition.
+## 0 for a model saved before sentence ends were recorded.
+func _sentence_count() -> int:
+	var total: int = 0
+	for state_key: String in chains:
+		total += int((chains[state_key] as Dictionary).get(END_TOKEN, 0))
+	return total
 
 
 func _total_observations() -> int:
