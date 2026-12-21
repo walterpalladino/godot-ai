@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://bru3qtq51t1po"]
 
-[ext_resource type="Script" uid="uid://teemft2iglok" path="res://assets/general-ai-topics/markov-model/scripts/markov-model-predic.gd" id="1_0b1jr"]
+[ext_resource type="Script" path="res://assets/general-ai-topics/markov-model/scripts/mmp_main.gd" id="1_0b1jr"]
 
 [node name="MarkovModelTest" type="Node2D" unique_id=1920782464]
 script = ExtResource("1_0b1jr")
-trainer_file_path = "res://assets/general-ai-topics/markov-model/data/alice_in_wonderland.txt"
+training_folder_path = "res://assets/general-ai-topics/markov-model/training"
 model_path = "res://assets/general-ai-topics/markov-model/data"
+retrain = true
 order = 2

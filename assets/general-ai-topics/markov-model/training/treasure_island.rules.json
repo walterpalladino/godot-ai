@@ -1,0 +1,20 @@
+{
+	"description": "Cleanup specific to treasure_island.txt (Project Gutenberg). Runs after the licence and curly quotes are already handled.",
+	"replace": [
+		{
+			"note": "Title, dedication, the 'To the Hesitating Purchaser' poem and the contents with page numbers: everything before Part One",
+			"pattern": "(?sm)\\A.*?(?=^PART ONE--)",
+			"with": ""
+		},
+		{
+			"note": "Part headings ('PART TWO--The Sea-cook')",
+			"pattern": "(?m)^PART [A-Z]+--[^\\n]*$",
+			"with": ""
+		},
+		{
+			"note": "Chapter number on its own line ('XIV', no full stop) and the title line below it",
+			"pattern": "(?m)^[IVXLC]+[ \\t]*\\n[^\\n]*$",
+			"with": ""
+		}
+	]
+}

@@ -1,8 +1,8 @@
 extends SceneTree
 
-## Standalone test for MarkovModel. Put both scripts in res:// and run:
+## Standalone test for MarkovModelPredic. Run from the project root:
 ##
-##   godot --headless --script res://markov_model_test.gd
+##   godot --headless --path . --script res://assets/general-ai-topics/markov-model/scripts/markov_model_predic_test.gd
 ##
 ## To run it from the editor instead: change `extends SceneTree` to `extends Node`,
 ## rename `_init()` to `_ready()`, delete the `quit()` call, and attach it to a
@@ -35,9 +35,11 @@ func _init() -> void:
 	_test_dense_matrix(model)
 	_test_round_trip(model)
 	_test_legacy_migration()
+	_test_tokenizer_rules()
+	_test_source_cleaning()
+	_test_folder_training()
 	_show_output(model)
 
-	model.free()
 
 	print("\n%d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -104,21 +106,19 @@ func _test_sampling(model: MarkovModelPredic) -> void:
 	var observed: float = float(hits) / float(draws)
 	_close("temperature 1 tracks 2/3", observed, 2.0 / 3.0, 0.05)
 
-	var a: MarkovModel = MarkovModel.new()
+	var a: MarkovModelPredic = MarkovModelPredic.new()
 	a.order = 2
 	a.fold_case = true
 	a.set_seed(99)
 	a.build_model(CORPUS)
 
-	var b: MarkovModel = MarkovModel.new()
+	var b: MarkovModelPredic = MarkovModelPredic.new()
 	b.order = 2
 	b.fold_case = true
 	b.set_seed(99)
 	b.build_model(CORPUS)
 
 	_check("same seed, same output", a.generate_text(40) == b.generate_text(40))
-	a.free()
-	b.free()
 
 
 func _test_dense_matrix(model: MarkovModelPredic) -> void:
@@ -148,16 +148,19 @@ func _test_round_trip(model: MarkovModelPredic) -> void:
 	var path: String = "user://markov-test.json"
 	_check("saved", model.save_model(path))
 
-	var loaded: MarkovModel = MarkovModel.new()
-	loaded.fold_case = true
+	# Fresh model with the opposite settings: the file must restore them.
+	var loaded: MarkovModelPredic = MarkovModelPredic.new()
+	loaded.fold_case = false
+	loaded.keep_elisions = PackedStringArray()
 	_check("loaded", loaded.load_model(path))
 	_check("order survived", loaded.order == 2, str(loaded.order))
+	_check("fold_case survived", loaded.fold_case == true)
+	_check("keep_elisions survived", loaded.keep_elisions == model.keep_elisions, str(loaded.keep_elisions))
 	_check("states survived", loaded.chains.size() == model.chains.size())
 	_check("start states survived", loaded.start_states.size() == 1)
 
 	var state: String = loaded.state_key_from_text("the cat")
 	_close("probabilities survived", loaded.transition_probability(state, "sat"), 2.0 / 3.0, 0.0001)
-	loaded.free()
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -200,16 +203,111 @@ func _test_legacy_migration() -> void:
 	}))
 	file.close()
 
-	var model: MarkovModel = MarkovModel.new()
+	var model: MarkovModelPredic = MarkovModelPredic.new()
 	model.fold_case = true
 	_check("legacy file loads", model.load_model(path))
 
 	var state: String = model.state_key_from_text("the cat")
 	_check("migrated key is reachable", model.has_state(state))
 	_close("counts preserved", model.transition_probability(state, "sat"), 2.0 / 3.0, 0.0001)
-	model.free()
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## Each case: input text -> tokens joined by spaces, sentence breaks shown as "|".
+func _test_tokenizer_rules() -> void:
+	print("\n--- tokenizer rules ---")
+	var cases: Array[Array] = [
+		# Quotes: backtick opens, apostrophe closes.
+		["`and what is the use of a book,' thought Alice", "and what is the use of a book thought Alice"],
+		["`Oh dear!  I shall be late!'  (when", "Oh dear | I shall be late | when"],
+		["labelled `ORANGE MARMALADE', but", "labelled ORANGE MARMALADE but"],
+		["marked \"poison\" or not';", "marked poison or not"],
+		# Apostrophes inside words and known elisions survive.
+		["I don't think Alice's cat won't'", "I don't think Alice's cat won't"],
+		["put 'em up, 'Tis love", "put 'em up 'Tis love"],
+		["an 'odd' word", "an odd word"],
+		# Dashes and hyphens.
+		["I think--' (for, you see", "I think for you see"],
+		["`--yes, that's about", "yes that's about"],
+		["a daisy-chain and a well- made thing", "a daisy-chain and a well made thing"],
+		["the WAISTCOAT-\n  POCKET, and", "the WAISTCOAT-POCKET and"],
+		# Decimal points are not sentence ends; a number at the end of one is.
+		["EDITION 3.0 begins.  In 1865. Done", "EDITION 3 0 begins | In 1865 | Done"],
+		# Typographic Unicode is mapped to the ASCII forms first.
+		["\u201CHi,\u201D she said\u2014then \u2018went\u2019 o\u2019er\u2026", "Hi she said then went o'er |"],
+	]
+	var elisions: PackedStringArray = PackedStringArray(["em", "tis", "twas"])
+	for case: Array in cases:
+		var got: String = " ".join(MarkovTraining.tokenize(case[0], false, elisions)) \
+			.replace(MarkovTraining.SENTENCE_BREAK, "|")
+		_check("tokenize %s" % JSON.stringify(case[0]), got == case[1], JSON.stringify(got))
+
+	var no_elisions: String = " ".join(MarkovTraining.tokenize("put 'em up", false, PackedStringArray()))
+	_check("empty keep_elisions strips 'em too", no_elisions == "put em up", no_elisions)
+	_check(
+		"fold_case lowercases",
+		" ".join(MarkovTraining.tokenize("The CAT", true)) == "the cat",
+	)
+
+	# A seed typed by a user is cleaned the same way as the training text,
+	# using the model's own fold_case and keep_elisions.
+	var model: MarkovModelPredic = MarkovModelPredic.new()
+	model.keep_elisions = PackedStringArray(["em"])
+	model.order = 2
+	model.build_model("`The cat sat on the mat,' said Alice.")
+	_check("quoted seed finds its state", model.has_state(model.state_key_from_text("`on the mat,'")))
+	_check("no token is a bare quote", not model.vocabulary.has("'"))
+
+
+func _test_source_cleaning() -> void:
+	print("\n--- source cleaning ---")
+	var gutenberg: String = "Licence text\n*** START OF THE PROJECT GUTENBERG EBOOK X ***\nStory here.\n*** END OF THE PROJECT GUTENBERG EBOOK X ***\nMore licence"
+	_check(
+		"Gutenberg licence is stripped",
+		MarkovTraining.strip_gutenberg_boilerplate(gutenberg).strip_edges() == "Story here.",
+		JSON.stringify(MarkovTraining.strip_gutenberg_boilerplate(gutenberg)),
+	)
+	_check("text without markers is untouched", MarkovTraining.strip_gutenberg_boilerplate("plain") == "plain")
+	_check("CRLF and BOM are normalised", MarkovTraining.normalize_encoding("\uFEFFa\r\nb") == "a\nb")
+	_check("missing rules file leaves text unchanged", MarkovTraining.apply_source_rules("x", "user://none.txt") == "x")
+
+
+## Two files plus a rules file for one of them, written to user:// so the test
+## does not depend on the real training folder.
+func _test_folder_training() -> void:
+	print("\n--- folder training ---")
+	var folder: String = "user://markov-test-training"
+	DirAccess.make_dir_recursive_absolute(folder)
+	_write(folder.path_join("a.txt"), "HEADER LINE\nThe cat sat on the mat.")
+	_write(folder.path_join("a.rules.json"), JSON.stringify({"replace": [{"pattern": "(?m)^HEADER LINE$", "with": ""}]}))
+	_write(folder.path_join("b.txt"), "Dogs run in the park.")
+	_write(folder.path_join("ignored.md"), "Not a training file.")
+
+	var model: MarkovModelPredic = MarkovModelPredic.new()
+	model.order = 2
+	_check("folder trains", model.load_from_folder(folder))
+	_check("both files contribute", model.vocabulary.has("cat") and model.vocabulary.has("Dogs"))
+	_check("rules file applied", not model.vocabulary.has("HEADER"))
+	_check("non-.txt files ignored", not model.vocabulary.has("training"))
+	_check("rules file is not trained on", not model.vocabulary.has("pattern"))
+	_check(
+		"no transition across files",
+		not model.has_state(model.state_key_from_text("the mat Dogs"))
+			and not model.has_state(model.state_key_from_text("mat Dogs")),
+	)
+	_check("each file has a start state", model.start_states.size() == 2, str(model.start_states.size()))
+	_check("missing folder fails cleanly", not model.load_from_folder("user://no-such-folder"))
+
+	for file_name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(folder.path_join(file_name)))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
+
+
+func _write(path: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func _show_output(model: MarkovModelPredic) -> void:

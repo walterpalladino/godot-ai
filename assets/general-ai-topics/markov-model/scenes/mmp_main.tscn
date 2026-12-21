@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/general-ai-topics/markov-model/scripts/mmp_main.gd" id="1_mmp"]
+
+[node name="MmpMain" type="Node"]
+script = ExtResource("1_mmp")

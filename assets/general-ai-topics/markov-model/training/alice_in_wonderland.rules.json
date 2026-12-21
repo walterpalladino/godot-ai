@@ -1,0 +1,30 @@
+{
+	"description": "Cleanup specific to alice_in_wonderland.txt (Millennium Fulcrum Edition 3.0 layout). Applied in order by MarkovModelPredic._apply_source_rules().",
+	"replace": [
+		{
+			"note": "Title block: everything before the first chapter heading",
+			"pattern": "(?sm)\\A.*?(?=^[ \\t]*CHAPTER I[ \\t]*$)",
+			"with": ""
+		},
+		{
+			"note": "Chapter heading, blank line, chapter title",
+			"pattern": "(?m)^[ \\t]*CHAPTER [IVXLC]+[ \\t]*\\n[ \\t]*\\n[^\\n]*\\n",
+			"with": "\n"
+		},
+		{
+			"note": "Rows of * used as scene separators",
+			"pattern": "(?m)^[ \\t*]*\\*[ \\t*]*$",
+			"with": ""
+		},
+		{
+			"note": "Editor's label before alternative verses (the verses themselves are kept)",
+			"pattern": "(?i)\\[later editions continued as follows",
+			"with": "\n"
+		},
+		{
+			"note": "Closing 'THE END'",
+			"pattern": "(?m)^[ \\t]*THE END[ \\t]*$",
+			"with": ""
+		}
+	]
+}

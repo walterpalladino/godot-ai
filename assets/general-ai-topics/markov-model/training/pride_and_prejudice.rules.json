@@ -1,0 +1,30 @@
+{
+	"description": "Cleanup specific to pride_and_prejudice.txt (Project Gutenberg, 1894 George Allen illustrated edition). Runs after the licence and curly quotes are already handled.",
+	"replace": [
+		{
+			"note": "Publisher pages, title page, dedication, George Saintsbury's preface and the list of illustrations with page numbers: everything up to the illustrated Chapter I heading",
+			"pattern": "(?sm)\\A.*?^Chapter I\\.\\][ \\t]*\\n",
+			"with": ""
+		},
+		{
+			"note": "Illustration blocks, including a nested '[_Copyright 1894 by George Allen._]' line, for example '[Illustration: \"I'm the tallest\"]'",
+			"pattern": "\\[Illustration(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\]",
+			"with": "\n"
+		},
+		{
+			"note": "Chapter headings ('CHAPTER XII.', a few without the full stop or in mixed case)",
+			"pattern": "(?im)^[ \\t]*CHAPTER [IVXLC]+\\.?[ \\t]*$",
+			"with": ""
+		},
+		{
+			"note": "Layout markers around letter headings: '/* RIGHT', '/* NIND', '/*' and '*/'. The letter text itself is kept",
+			"pattern": "/\\*(?:[ \\t]+(?:RIGHT|NIND|CENTER|LEFT)\\b)?|\\*/",
+			"with": " "
+		},
+		{
+			"note": "Printer's imprint at the end",
+			"pattern": "(?m)^[ \\t]*CHISWICK PRESS:[^\\n]*\\n[ \\t]*TOOKS COURT[^\\n]*$",
+			"with": ""
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"description": "Cleanup specific to peter_pan.txt (Project Gutenberg). Runs after the licence and curly quotes are already handled.",
+	"replace": [
+		{
+			"note": "Title, edition note and table of contents: everything before the first chapter heading",
+			"pattern": "(?sm)\\A.*?(?=^Chapter I\\.[ \\t]*$)",
+			"with": ""
+		},
+		{
+			"note": "Chapter heading ('Chapter IV.') and the title line below it",
+			"pattern": "(?m)^Chapter [IVXLC]+\\.[ \\t]*\\n[^\\n]*$",
+			"with": ""
+		},
+		{
+			"note": "Closing 'THE END'",
+			"pattern": "(?m)^[ \\t]*THE END[ \\t]*$",
+			"with": ""
+		}
+	]
+}

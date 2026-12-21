@@ -1,0 +1,20 @@
+{
+	"description": "Cleanup specific to the_wonderful_wizard_of_oz.txt (Project Gutenberg). Runs after the licence and curly quotes are already handled.",
+	"replace": [
+		{
+			"note": "Illustration tag, title, dedication, contents and the author's introduction: everything before the first chapter heading",
+			"pattern": "(?sm)\\A.*?(?=^Chapter I[ \\t]*$)",
+			"with": ""
+		},
+		{
+			"note": "Chapter heading ('Chapter IV', no full stop) and the title line below it",
+			"pattern": "(?m)^Chapter [IVXLC]+[ \\t]*\\n[^\\n]*$",
+			"with": ""
+		},
+		{
+			"note": "Any remaining illustration tag",
+			"pattern": "\\[Illustration[^\\]]*\\]",
+			"with": " "
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"description": "Cleanup specific to the_adventures_of_sherlock_holmes.txt (Project Gutenberg). Runs after the licence and curly quotes are already handled. Sums of money, dates and addresses are part of the stories and are kept.",
+	"replace": [
+		{
+			"note": "Title and contents: everything before the first story heading",
+			"pattern": "(?sm)\\A.*?(?=^I\\. A SCANDAL IN BOHEMIA[ \\t]*$)",
+			"with": ""
+		},
+		{
+			"note": "Story heading in capitals ('VIII. THE ADVENTURE OF THE SPECKLED BAND')",
+			"pattern": "(?m)^[IVXLC]+\\. [A-Z][A-Z' -]*$",
+			"with": ""
+		},
+		{
+			"note": "Section number on its own line inside a story ('II.')",
+			"pattern": "(?m)^[IVXLC]+\\.[ \\t]*$",
+			"with": ""
+		}
+	]
+}

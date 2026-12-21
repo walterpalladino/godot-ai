@@ -1,17 +1,17 @@
 Alice's Adventures in Wonderland
 
-                ALICE'S ADVENTURES IN WONDERLAND
+				ALICE'S ADVENTURES IN WONDERLAND
 
-                          Lewis Carroll
+						  Lewis Carroll
 
-               THE MILLENNIUM FULCRUM EDITION 3.0
-
-
+			   THE MILLENNIUM FULCRUM EDITION 3.0
 
 
-                            CHAPTER I
 
-                      Down the Rabbit-Hole
+
+							CHAPTER I
+
+					  Down the Rabbit-Hole
 
 
   Alice was beginning to get very tired of sitting by her sister
@@ -174,11 +174,11 @@ of mixed flavour of cherry-tart, custard, pine-apple, roast
 turkey, toffee, and hot buttered toast,) she very soon finished
 it off.
 
-     *       *       *       *       *       *       *
+	 *       *       *       *       *       *       *
 
-         *       *       *       *       *       *
+		 *       *       *       *       *       *
 
-     *       *       *       *       *       *       *
+	 *       *       *       *       *       *       *
 
   `What a curious feeling!' said Alice; `I must be shutting up
 like a telescope.'
@@ -235,18 +235,18 @@ common way.
 
   So she set to work, and very soon finished off the cake.
 
-     *       *       *       *       *       *       *
+	 *       *       *       *       *       *       *
 
-         *       *       *       *       *       *
+		 *       *       *       *       *       *
 
-     *       *       *       *       *       *       *
-
-
+	 *       *       *       *       *       *       *
 
 
-                           CHAPTER II
 
-                        The Pool of Tears
+
+						   CHAPTER II
+
+						The Pool of Tears
 
 
   `Curiouser and curiouser!' cried Alice (she was so much
@@ -267,10 +267,10 @@ boots every Christmas.'
 seem, sending presents to one's own feet!  And how odd the
 directions will look!
 
-            ALICE'S RIGHT FOOT, ESQ.
+			ALICE'S RIGHT FOOT, ESQ.
                 HEARTHRUG,
                     NEAR THE FENDER,
-                        (WITH ALICE'S LOVE).
+						(WITH ALICE'S LOVE).
 
 Oh dear, what nonsense I'm talking!'
 
@@ -331,15 +331,15 @@ and she crossed her hands on her lap as if she were saying lessons,
 and began to repeat it, but her voice sounded hoarse and
 strange, and the words did not come the same as they used to do:--
 
-            `How doth the little crocodile
-              Improve his shining tail,
-            And pour the waters of the Nile
-              On every golden scale!
+			`How doth the little crocodile
+			  Improve his shining tail,
+			And pour the waters of the Nile
+			  On every golden scale!
 
-            `How cheerfully he seems to grin,
-              How neatly spread his claws,
-            And welcome little fishes in
-              With gently smiling jaws!'
+			`How cheerfully he seems to grin,
+			  How neatly spread his claws,
+			And welcome little fishes in
+			  With gently smiling jaws!'
 
   `I'm sure those are not the right words,' said poor Alice, and
 her eyes filled with tears again as she went on, `I must be Mabel
@@ -619,10 +619,10 @@ wonder at the Mouse's tail; `but why do you call it sad?'  And
 she kept on puzzling about it while the Mouse was speaking, so
 that her idea of the tale was something like this:--
 
-                    `Fury said to a
-                   mouse, That he
-                 met in the
-               house,
+					`Fury said to a
+				   mouse, That he
+				 met in the
+			   house,
             "Let us
               both go to
                 law:  I will
@@ -636,9 +636,9 @@ that her idea of the tale was something like this:--
            morning I've
           nothing
          to do."
-           Said the
-             mouse to the
-               cur, "Such
+		   Said the
+			 mouse to the
+			   cur, "Such
                  a trial,
                    dear Sir,
                          With
@@ -651,9 +651,9 @@ that her idea of the tale was something like this:--
                "I'll be
                  judge, I'll
                    be jury,"
-                         Said
-                    cunning
-                      old Fury:
+						 Said
+					cunning
+					  old Fury:
                      "I'll
                       try the
                          whole
@@ -662,7 +662,7 @@ that her idea of the tale was something like this:--
                         condemn
                        you
                       to
-                       death."'
+					   death."'
 
 
   `You are not attending!' said the Mouse to Alice severely.
@@ -728,9 +728,9 @@ finish his story.
 
 
 
-                           CHAPTER IV
+						   CHAPTER IV
 
-                The Rabbit Sends in a Little Bill
+				The Rabbit Sends in a Little Bill
 
 
   It was the White Rabbit, trotting slowly back again, and
@@ -1014,9 +1014,9 @@ of her or of anything else.
 
 
 
-                            CHAPTER V
+							CHAPTER V
 
-                    Advice from a Caterpillar
+					Advice from a Caterpillar
 
 
   The Caterpillar and Alice looked at each other for some time in
@@ -1098,45 +1098,45 @@ all came different!' Alice replied in a very melancholy voice.
 
   Alice folded her hands, and began:--
 
-    `You are old, Father William,' the young man said,
-      `And your hair has become very white;
-    And yet you incessantly stand on your head--
-      Do you think, at your age, it is right?'
+	`You are old, Father William,' the young man said,
+	  `And your hair has become very white;
+	And yet you incessantly stand on your head--
+	  Do you think, at your age, it is right?'
 
-    `In my youth,' Father William replied to his son,
-      `I feared it might injure the brain;
-    But, now that I'm perfectly sure I have none,
+	`In my youth,' Father William replied to his son,
+	  `I feared it might injure the brain;
+	But, now that I'm perfectly sure I have none,
       Why, I do it again and again.'
 
-    `You are old,' said the youth, `as I mentioned before,
+	`You are old,' said the youth, `as I mentioned before,
       And have grown most uncommonly fat;
     Yet you turned a back-somersault in at the door--
       Pray, what is the reason of that?'
 
-    `In my youth,' said the sage, as he shook his grey locks,
+	`In my youth,' said the sage, as he shook his grey locks,
       `I kept all my limbs very supple
     By the use of this ointment--one shilling the box--
       Allow me to sell you a couple?'
 
-    `You are old,' said the youth, `and your jaws are too weak
+	`You are old,' said the youth, `and your jaws are too weak
       For anything tougher than suet;
     Yet you finished the goose, with the bones and the beak--
       Pray how did you manage to do it?'
 
-    `In my youth,' said his father, `I took to the law,
+	`In my youth,' said his father, `I took to the law,
       And argued each case with my wife;
     And the muscular strength, which it gave to my jaw,
       Has lasted the rest of my life.'
 
-    `You are old,' said the youth, `one would hardly suppose
+	`You are old,' said the youth, `one would hardly suppose
       That your eye was as steady as ever;
     Yet you balanced an eel on the end of your nose--
       What made you so awfully clever?'
 
-    `I have answered three questions, and that is enough,'
-      Said his father; `don't give yourself airs!
-    Do you think I can listen all day to such stuff?
-      Be off, or I'll kick you down stairs!'
+	`I have answered three questions, and that is enough,'
+	  Said his father; `don't give yourself airs!
+	Do you think I can listen all day to such stuff?
+	  Be off, or I'll kick you down stairs!'
 
 
   `That is not said right,' said the Caterpillar.
@@ -1326,9 +1326,9 @@ down to nine inches high.
 
 
 
-                           CHAPTER VI
+						   CHAPTER VI
 
-                         Pig and Pepper
+						 Pig and Pepper
 
 
   For a minute or two she stood looking at the house, and
@@ -1483,10 +1483,10 @@ figures!'  And with that she began nursing her child again,
 singing a sort of lullaby to it as she did so, and giving it a
 violent shake at the end of every line:
 
-        `Speak roughly to your little boy,
-          And beat him when he sneezes:
-        He only does it to annoy,
-          Because he knows it teases.'
+		`Speak roughly to your little boy,
+		  And beat him when he sneezes:
+		He only does it to annoy,
+		  Because he knows it teases.'
 
                     CHORUS.
 
@@ -1498,10 +1498,10 @@ violent shake at the end of every line:
 tossing the baby violently up and down, and the poor little thing
 howled so, that Alice could hardly hear the words:--
 
-        `I speak severely to my boy,
-          I beat him when he sneezes;
-        For he can thoroughly enjoy
-          The pepper when he pleases!'
+		`I speak severely to my boy,
+		  I beat him when he sneezes;
+		For he can thoroughly enjoy
+		  The pepper when he pleases!'
 
                     CHORUS.
 
@@ -1668,9 +1668,9 @@ gone to see the Hatter instead!'
 
 
 
-                           CHAPTER VII
+						   CHAPTER VII
 
-                         A Mad Tea-Party
+						 A Mad Tea-Party
 
 
   There was a table set out under a tree in front of the house,
@@ -1835,7 +1835,7 @@ it to half-past one as long as you liked.'
 great concert given by the Queen of Hearts, and I had to sing
 
             "Twinkle, twinkle, little bat!
-            How I wonder what you're at!"
+			How I wonder what you're at!"
 
 You know the song, perhaps?'
 
@@ -1843,9 +1843,9 @@ You know the song, perhaps?'
 
   `It goes on, you know,' the Hatter continued, `in this way:--
 
-            "Up above the world you fly,
-            Like a tea-tray in the sky.
-                    Twinkle, twinkle--"'
+			"Up above the world you fly,
+			Like a tea-tray in the sky.
+					Twinkle, twinkle--"'
 
 Here the Dormouse shook itself, and began singing in its sleep
 `Twinkle, twinkle, twinkle, twinkle--' and went on so long that
@@ -2029,7 +2029,7 @@ beautiful garden, among the bright flower-beds and the cool fountains.
 
                           CHAPTER VIII
 
-                   The Queen's Croquet-Ground
+				   The Queen's Croquet-Ground
 
 
   A large rose-tree stood near the entrance of the garden:  the
@@ -2351,9 +2351,9 @@ looking for it, while the rest of the party went back to the game.
 
 
 
-                           CHAPTER IX
+						   CHAPTER IX
 
-                     The Mock Turtle's Story
+					 The Mock Turtle's Story
 
 
   `You can't think how glad I am to see you again, you dear old
@@ -2779,7 +2779,7 @@ dance?
 
 "You can really have no notion how delightful it will be
 When they take us up and throw us, with the lobsters, out to
-                                                      sea!"
+													  sea!"
 But the snail replied "Too far, too far!" and gave a look
                                                        askance--
 Said he thanked the whiting kindly, but he would not join the
@@ -2794,9 +2794,9 @@ Said he thanked the whiting kindly, but he would not join the
 The further off from England the nearer is to France--
 Then turn not pale, beloved snail, but come and join the dance.
 
-    Will you, won't you, will you, won't you, will you join the
-         dance?
-    Will you, won't you, will you, won't you, won't you join the
+	Will you, won't you, will you, won't you, will you join the
+		 dance?
+	Will you, won't you, will you, won't you, won't you join the
          dance?"'
 
 
@@ -2912,16 +2912,16 @@ However, she got up, and began to repeat it, but her head was so
 full of the Lobster Quadrille, that she hardly knew what she was
 saying, and the words came very queer indeed:--
 
-    `'Tis the voice of the Lobster; I heard him declare,
+	`'Tis the voice of the Lobster; I heard him declare,
     "You have baked me too brown, I must sugar my hair."
     As a duck with its eyelids, so he with his nose
     Trims his belt and his buttons, and turns out his toes.'
 
-              [later editions continued as follows
-    When the sands are all dry, he is gay as a lark,
-    And will talk in contemptuous tones of the Shark,
-    But, when the tide rises and sharks are around,
-    His voice has a timid and tremulous sound.]
+			  [later editions continued as follows
+	When the sands are all dry, he is gay as a lark,
+	And will talk in contemptuous tones of the Shark,
+	But, when the tide rises and sharks are around,
+	His voice has a timid and tremulous sound.]
 
   `That's different from what I used to say when I was a child,'
 said the Gryphon.
@@ -2951,8 +2951,8 @@ subject.
   Alice did not dare to disobey, though she felt sure it would
 all come wrong, and she went on in a trembling voice:--
 
-    `I passed by his garden, and marked, with one eye,
-    How the Owl and the Panther were sharing a pie--'
+	`I passed by his garden, and marked, with one eye,
+	How the Owl and the Panther were sharing a pie--'
 
         [later editions continued as follows
     The Panther took pie-crust, and gravy, and meat,
@@ -3014,8 +3014,8 @@ only answered `Come on!' and ran the faster, while more and more
 faintly came, carried on the breeze that followed them, the
 melancholy words:--
 
-    `Soo--oop of the e--e--evening,
-        Beautiful, beautiful Soup!'
+	`Soo--oop of the e--e--evening,
+		Beautiful, beautiful Soup!'
 
 
 
@@ -3300,7 +3300,7 @@ of his shrill little voice, the name `Alice!'
 
                            CHAPTER XII
 
-                        Alice's Evidence
+						Alice's Evidence
 
 
   `Here!' cried Alice, quite forgetting in the flurry of the
@@ -3438,32 +3438,32 @@ till you come to the end:  then stop.'
 
   These were the verses the White Rabbit read:--
 
-        `They told me you had been to her,
-          And mentioned me to him:
-        She gave me a good character,
-          But said I could not swim.
+		`They told me you had been to her,
+		  And mentioned me to him:
+		She gave me a good character,
+		  But said I could not swim.
 
-        He sent them word I had not gone
-          (We know it to be true):
-        If she should push the matter on,
-          What would become of you?
+		He sent them word I had not gone
+		  (We know it to be true):
+		If she should push the matter on,
+		  What would become of you?
 
-        I gave her one, they gave him two,
-          You gave us three or more;
-        They all returned from him to you,
-          Though they were mine before.
+		I gave her one, they gave him two,
+		  You gave us three or more;
+		They all returned from him to you,
+		  Though they were mine before.
 
-        If I or she should chance to be
-          Involved in this affair,
-        He trusts to you to set them free,
-          Exactly as we were.
+		If I or she should chance to be
+		  Involved in this affair,
+		He trusts to you to set them free,
+		  Exactly as we were.
 
-        My notion was that you had been
-          (Before she had this fit)
-        An obstacle that came between
-          Him, and ourselves, and it.
+		My notion was that you had been
+		  (Before she had this fit)
+		An obstacle that came between
+		  Him, and ourselves, and it.
 
-        Don't let him know she liked them best,
+		Don't let him know she liked them best,
           For this must ever be
         A secret, kept from all the rest,
           Between yourself and me.'
@@ -3597,4 +3597,4 @@ Wonderland of long ago:  and how she would feel with all their
 simple sorrows, and find a pleasure in all their simple joys,
 remembering her own child-life, and the happy summer days.
 
-                             THE END
+							 THE END

@@ -4,6 +4,6 @@
 
 [node name="MarkovModelTest" type="Node2D" unique_id=1920782464]
 script = ExtResource("1_kmlv7")
-trainer_file_path = "res://assets/general-ai-topics/markov-model/data/alice_in_wonderland.txt"
+trainer_file_path = "res://assets/general-ai-topics/markov-model/training/alice_in_wonderland.txt"
 model_path = "res://assets/general-ai-topics/markov-model/data"
 order = 2

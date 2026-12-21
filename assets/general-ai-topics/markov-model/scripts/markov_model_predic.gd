@@ -1,6 +1,5 @@
-extends Node
-
 class_name MarkovModelPredic
+extends RefCounted
 
 ## Order-N Markov chain backed by an explicit transition (prediction) matrix.
 ##
@@ -8,10 +7,15 @@ class_name MarkovModelPredic
 ##   cols   = candidate next tokens (the vocabulary)
 ##   cells  = observed counts -> normalised to probabilities on demand
 ##
-## Manual run:
-##   var markov: MarkovModel = MarkovModel.new()
+## A plain object: it knows nothing about scenes or where files live.
+## Reading, cleaning and tokenizing text lives in MarkovTraining
+## (markov_training.gd); choosing folders and running it lives in
+## mmp_main.gd.
+##
+## Usage:
+##   var markov: MarkovModelPredic = MarkovModelPredic.new()
 ##   markov.order = 2
-##   markov.load_from_file("res://data/my_text.txt")
+##   markov.load_from_folder("res://assets/general-ai-topics/markov-model/training")
 ##   print(markov.predict_from_text("Alice was beginning", 5))
 ##   print(markov.generate_text(50))
 
@@ -19,25 +23,30 @@ class_name MarkovModelPredic
 ## produced ambiguous state keys ("new_york" vs "new" + "york").
 const STATE_SEPARATOR: String = "\u001F"
 ## Internal marker injected where a sentence ends, so start states can be found.
-const SENTENCE_BREAK: String = "\u0002"
+const SENTENCE_BREAK: String = MarkovTraining.SENTENCE_BREAK
 
-@export_file_path("*.txt") var trainer_file_path: String = ""
-@export_dir var model_path: String = ""
-
-## How many previous tokens make up one state (one matrix row).
-@export_range(1, 8) var order: int = 3
+## How many previous tokens make up one state (one matrix row). Set it before
+## training; load_model() replaces it with the value stored in the file.
+var order: int = 3
 
 ## 0.0 = greedy (always the highest-probability token),
 ## 1.0 = sample straight from the observed frequencies,
 ## >1.0 = flatten the distribution, more surprising output.
-@export_range(0.0, 2.0, 0.05) var temperature: float = 1.0
+var temperature: float = 1.0
 
-## 0 = randomise on start. Any other value gives reproducible generation.
-@export var random_seed: int = 0
+## Last value given to set_seed(). 0 means randomised.
+var random_seed: int = 0
 
 ## Merge "The" and "the" into one token. Denser matrix, fewer dead-end states,
-## at the cost of proper-noun capitalisation in the output.
-@export var fold_case: bool = false
+## at the cost of proper-noun capitalisation in the output. Saved with the
+## model, so seeds are tokenized the way the model was trained.
+var fold_case: bool = false
+
+## Words that legitimately start with an apostrophe ('em, 'tis). Any other
+## apostrophe at the start or end of a word is treated as a quotation mark
+## and removed. Compare without the apostrophe, case is ignored. Saved with
+## the model, like fold_case.
+var keep_elisions: PackedStringArray = PackedStringArray(["em", "tis", "twas"])
 
 # --- Model data --------------------------------------------------------------
 
@@ -61,8 +70,8 @@ func _init() -> void:
 	_rng.randomize()
 
 
-## Call this when instantiating the model in code — `random_seed` is only read
-## automatically in `_ready()`, which never fires for a node outside the tree.
+## Reproducible generation: any value other than 0 fixes the random sequence,
+## 0 randomises it.
 func set_seed(value: int) -> void:
 	random_seed = value
 	if value == 0:
@@ -71,51 +80,9 @@ func set_seed(value: int) -> void:
 		_rng.seed = value
 
 
-func _ready() -> void:
-	if random_seed != 0:
-		_rng.seed = random_seed
-
-	if not trainer_file_path.is_empty():
-		print("Creating model from file ...")
-		var built: bool = load_from_file(trainer_file_path)
-		if not built:
-			push_error("Failed to load file: " + trainer_file_path)
-			return
-
-		print("Markov model built successfully!")
-		_demo()
-
-		if not model_path.is_empty():
-			print("Saving model.")
-			save_model(model_path.path_join("markov-model.json"))
-		return
-
-	if not model_path.is_empty():
-		print("Loading model.")
-		if load_model(model_path.path_join("markov-model.json")):
-			print("Markov model loaded successfully!")
-			_demo()
-
-
-func _demo() -> void:
-	print(get_stats())
-
-	# Pick a seed that actually exists in the model. A hardcoded phrase will
-	# usually miss, and a miss looks identical to a broken model.
-	var seed_state: String = _busiest_state()
-	print("\nSeed state: \"%s\"" % describe_state(seed_state))
-	print(format_predictions(predict_top(seed_state, 5)))
-	print("\nGenerated: ", generate_text(60, describe_state(seed_state)))
-
-	var seed_text: String = "Alice said to"
-	print(debug_report(seed_text))
-	print("Top predictions after \"%s\": %s" % [seed_text, predict_from_text(seed_text, 5)])
-	print(get_stats())
-
-
 ## The state with the most distinct continuations — the most interesting row
-## to look at, and guaranteed to be present.
-func _busiest_state() -> String:
+## to look at, and guaranteed to be present. "" for an empty model.
+func busiest_state() -> String:
 	var best: String = ""
 	var best_width: int = -1
 	for state_key: String in chains:
@@ -146,28 +113,40 @@ func format_predictions(ranked: Array[Dictionary]) -> String:
 # --- Training ----------------------------------------------------------------
 
 
+## Train on a single file. Replaces whatever the model held before.
 func load_from_file(file_path: String) -> bool:
-	if not FileAccess.file_exists(file_path):
-		push_error("File not found: " + file_path)
+	var text: String = MarkovTraining.read_training_file(file_path)
+	if text.is_empty():
 		return false
-
-	var file: FileAccess = FileAccess.open(file_path, FileAccess.READ)
-	if file == null:
-		push_error("Could not open file: " + file_path)
-		return false
-
-	var text: String = file.get_as_text()
-	file.close()
-
 	build_model(text)
-	return true
+	return not chains.is_empty()
+
+
+## Train on every .txt file in `folder_path` (see MarkovTraining for the
+## cleaning). Replaces whatever the model held before.
+func load_from_folder(folder_path: String) -> bool:
+	var texts: PackedStringArray = MarkovTraining.read_training_folder(folder_path)
+	if texts.is_empty():
+		return false
+	build_model_from_texts(texts)
+	return not chains.is_empty()
 
 
 func build_model(text: String) -> void:
+	build_model_from_texts(PackedStringArray([text]))
+
+
+## Train on several independent texts. Each one is a separate stream: no
+## transition is learned across the end of one text and the start of the next.
+func build_model_from_texts(texts: PackedStringArray) -> void:
 	clear()
+	for text: String in texts:
+		_train_stream(_tokenize(text))
+	start_states.assign(_start_set.keys())
+	_rebuild_suffix_index()
 
-	var raw: PackedStringArray = _tokenize(text)
 
+func _train_stream(raw: PackedStringArray) -> void:
 	# Strip the sentence markers, remembering which token index opens a sentence.
 	var tokens: PackedStringArray = PackedStringArray()
 	var sentence_starts: Dictionary[int, bool] = {}
@@ -193,9 +172,6 @@ func build_model(text: String) -> void:
 		if sentence_starts.has(i):
 			_start_set[state_key] = true
 		_add_transition(state_key, tokens[i + order], 1)
-
-	start_states.assign(_start_set.keys())
-	_rebuild_suffix_index()
 
 
 func clear() -> void:
@@ -224,21 +200,10 @@ func _rebuild_suffix_index() -> void:
 			_suffix_index[suffix] = holders
 
 
-## Unicode-aware tokeniser. Keeps letters, digits, apostrophes and hyphens;
-## sentence terminators become SENTENCE_BREAK markers instead of being dropped.
+## Tokens of `text` using this model's `fold_case` and `keep_elisions`.
+## Training text and seed phrases both go through here.
 func _tokenize(text: String) -> PackedStringArray:
-	var work: String = text.to_lower() if fold_case else text
-
-	var terminators: RegEx = RegEx.create_from_string(r"[.!?]+[\"')\]]*")
-	work = terminators.sub(work, " " + SENTENCE_BREAK + " ", true)
-
-	var noise: RegEx = RegEx.create_from_string(r"[^\p{L}\p{N}'\-" + SENTENCE_BREAK + r"\s]")
-	work = noise.sub(work, " ", true)
-
-	var whitespace: RegEx = RegEx.create_from_string(r"\s+")
-	work = whitespace.sub(work, " ", true)
-
-	return work.split(" ", false)
+	return MarkovTraining.tokenize(text, fold_case, keep_elisions)
 
 
 func _register_token(token: String) -> void:
@@ -655,6 +620,8 @@ func save_model(file_path: String) -> bool:
 	var data: Dictionary = {
 		"version": 2,
 		"order": order,
+		"fold_case": fold_case,
+		"keep_elisions": keep_elisions,
 		"chains": chains,
 		"start_states": start_states,
 	}
@@ -689,6 +656,10 @@ func load_model(file_path: String) -> bool:
 	var data: Dictionary = json.data
 	clear()
 	order = int(data.get("order", order))
+	# Older files lack these; keep the current values for them.
+	fold_case = bool(data.get("fold_case", fold_case))
+	if data.get("keep_elisions") is Array:
+		keep_elisions = PackedStringArray(data["keep_elisions"])
 
 	var raw_chains: Dictionary = data.get("chains", {})
 

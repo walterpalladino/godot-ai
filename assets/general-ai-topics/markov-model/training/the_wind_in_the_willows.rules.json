@@ -1,0 +1,20 @@
+{
+	"description": "Cleanup specific to the_wind_in_the_willows.txt (Project Gutenberg). Runs after the licence and curly quotes are already handled.",
+	"replace": [
+		{
+			"note": "Illustration tag, title, 'Author of' line and contents: everything before the first chapter number",
+			"pattern": "(?sm)\\A.*?(?=^I\\.[ \\t]*$)",
+			"with": ""
+		},
+		{
+			"note": "Chapter number on its own line ('IV.') and the title line below it",
+			"pattern": "(?m)^[IVXLC]+\\.[ \\t]*\\n[^\\n]*$",
+			"with": ""
+		},
+		{
+			"note": "Any remaining illustration tag",
+			"pattern": "\\[Illustration[^\\]]*\\]",
+			"with": " "
+		}
+	]
+}
